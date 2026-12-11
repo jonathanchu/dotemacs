@@ -940,6 +940,12 @@
   :config
   (global-docket-mode 1))
 
+;;;; Orgify
+
+(use-package orgify
+  :load-path "lisp/"
+  :commands orgify)
+
 ;;;; Dired
 
 (use-package dired-narrow
