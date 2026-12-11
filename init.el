@@ -940,11 +940,23 @@
   :config
   (global-docket-mode 1))
 
+;;;; gptel
+
+;; API key lives in ~/.authinfo(.gpg):
+;;   machine api.anthropic.com login apikey password sk-ant-...
+(use-package gptel
+  :commands (gptel gptel-send gptel-request)
+  :config
+  (setq gptel-model 'claude-sonnet-5-5
+        gptel-backend (gptel-make-anthropic "Claude"
+                        :stream t
+                        :key #'gptel-api-key-from-auth-source)))
+
 ;;;; Orgify
 
 (use-package orgify
   :load-path "lisp/"
-  :commands orgify)
+  :commands (orgify orgify-llm))
 
 ;;;; Dired
 

@@ -35,11 +35,17 @@
 ;; Each conversion is a rule: a function in `orgify-rules', called with
 ;; the buffer narrowed to the text being converted.  Rules leave source,
 ;; example, and export blocks alone.
+;;
+;; Rules only fix syntax.  For notes that need structure inferred --
+;; which lines are headings, which belong in a list -- `orgify-llm'
+;; asks a language model through gptel, if it is installed, and shows
+;; the result for review before changing anything.
 
 ;;; Code:
 
 (require 'org)
 (require 'org-element)
+(require 'diff)
 
 (defgroup orgify nil
   "Turn loosely typed notes into proper Org."
@@ -137,6 +143,144 @@ alone, since they are already valid Org bold."
            (format "[[%s]]" url)
          (format "[[%s][%s]]" url text))))))
 
+;;;; LLM restructuring
+
+;; `orgify-llm' asks a language model, through gptel, to add structure
+;; that rules can't infer.  gptel is optional: it is loaded only when
+;; this command runs.
+
+(declare-function gptel-request "ext:gptel")
+(defvar gptel-model)
+
+(defcustom orgify-llm-system-prompt
+  "You turn loosely typed notes into well-structured Org mode.
+
+Add structure where the text implies it: headings for topics, plain
+lists for runs of related short lines, checkbox items (- [ ]) for
+tasks.  Convert any Markdown syntax to Org.
+
+Keep every piece of the original content and its wording.  Do not add,
+summarize, or remove information, and do not fix spelling.  Leave
+#+keywords, [[links]], #hashtags, and existing Org syntax as they are.
+
+Reply with only the Org text: no explanation and no code fences."
+  "System prompt `orgify-llm' sends with the text to restructure."
+  :type 'string)
+
+(defvar-local orgify-llm--source nil
+  "In a preview buffer, a list (BUFFER BEG END ORIGINAL).
+BEG and END are markers in BUFFER around the text that was sent, and
+ORIGINAL is that text as it was sent.")
+
+(defvar-keymap orgify-llm-preview-mode-map
+  "C-c C-c" #'orgify-llm-accept
+  "C-c C-k" #'orgify-llm-discard
+  "C-c C-d" #'orgify-llm-diff)
+
+(define-minor-mode orgify-llm-preview-mode
+  "Minor mode for reviewing text restructured by `orgify-llm'."
+  :lighter " Orgify-Preview"
+  (setq-local header-line-format
+              (substitute-command-keys
+               "Orgify: \\[orgify-llm-accept] apply, \\[orgify-llm-discard] discard, \\[orgify-llm-diff] diff")))
+
+(defun orgify-llm--strip-fences (text)
+  "Return TEXT without a code fence wrapped around all of it.
+Models sometimes fence their reply despite being told not to."
+  (if (string-match "\\`[ \t\n]*```[^\n]*\n\\(\\(?:.\\|\n\\)*?\\)\n?```[ \t\n]*\\'" text)
+      (concat (match-string 1 text) "\n")
+    text))
+
+(defun orgify-llm--show (source response)
+  "Show RESPONSE in a preview buffer for SOURCE, a `orgify-llm--source'."
+  (let ((text (orgify-llm--strip-fences response)))
+    (if (string= text (nth 3 source))
+        (message "Orgify: no changes")
+      (with-current-buffer (get-buffer-create "*orgify-llm*")
+        (let ((inhibit-read-only t))
+          (erase-buffer)
+          (insert text))
+        (org-mode)
+        (setq orgify-llm--source source)
+        (orgify-llm-preview-mode 1)
+        (goto-char (point-min))
+        (pop-to-buffer (current-buffer))))))
+
+(defun orgify-llm--source-unchanged-p (source)
+  "Return non-nil if the text SOURCE describes is as it was sent."
+  (pcase-let ((`(,buffer ,beg ,end ,original) source))
+    (and (buffer-live-p buffer)
+         (with-current-buffer buffer
+           (string= original (buffer-substring-no-properties beg end))))))
+
+;;;###autoload
+(defun orgify-llm (beg end)
+  "Ask a language model to restructure the text between BEG and END.
+Interactively, use the active region or else the whole buffer.
+
+The text is sent to the current gptel backend and model, so this
+needs gptel installed and configured.  The reply opens in a preview
+buffer, where you can apply it, discard it, or diff it against the
+original."
+  (interactive
+   (if (use-region-p)
+       (list (region-beginning) (region-end))
+     (list (point-min) (point-max))))
+  (unless (derived-mode-p 'org-mode)
+    (user-error "Orgify only works in Org buffers"))
+  (unless (require 'gptel nil t)
+    (user-error "Orgify-llm needs gptel, which is not installed"))
+  (let ((source (list (current-buffer)
+                      (copy-marker beg)
+                      (copy-marker end t)
+                      (buffer-substring-no-properties beg end))))
+    (gptel-request (nth 3 source)
+      :system orgify-llm-system-prompt
+      :callback
+      (lambda (response info)
+        (cond
+         ((stringp response) (orgify-llm--show source response))
+         ((eq response 'abort) (message "Orgify: request aborted"))
+         ((null response)
+          (message "Orgify: request failed: %s"
+                   (or (plist-get info :status) "no response"))))))
+    (message "Orgify: asking %s..." gptel-model)))
+
+(defun orgify-llm-accept ()
+  "Replace the original text with the text in this preview buffer."
+  (interactive)
+  (let ((source orgify-llm--source)
+        (text (buffer-string)))
+    (unless (orgify-llm--source-unchanged-p source)
+      (user-error "The original text changed since it was sent; not applying"))
+    (pcase-let ((`(,buffer ,beg ,end ,_) source))
+      (with-current-buffer buffer
+        (save-excursion
+          (with-undo-amalgamate
+            (goto-char beg)
+            (delete-region beg end)
+            (insert text)))))
+    (orgify-llm-discard)
+    (message "Orgify: applied")))
+
+(defun orgify-llm-discard ()
+  "Close this preview buffer without changing the original text."
+  (interactive)
+  (quit-window t))
+
+(defun orgify-llm-diff ()
+  "Show how this preview differs from the original text."
+  (interactive)
+  (let ((text (nth 3 orgify-llm--source))
+        (original (generate-new-buffer " *orgify-original*")))
+    (with-current-buffer original
+      (insert text))
+    (unwind-protect
+        (diff-no-select original (current-buffer) nil t
+                        (get-buffer-create "*orgify-diff*"))
+      (kill-buffer original))
+    (display-buffer "*orgify-diff*")))
+
 ;;;; Commands
 
 ;;;###autoload
@@ -153,9 +297,12 @@ Interactively, use the active region or else the whole buffer."
     (save-excursion
       (save-restriction
         (narrow-to-region beg end)
-        (dolist (rule orgify-rules)
-          (goto-char (point-min))
-          (funcall rule))))))
+        (let ((before (buffer-string)))
+          (dolist (rule orgify-rules)
+            (goto-char (point-min))
+            (funcall rule))
+          (when (string= before (buffer-string))
+            (message "Orgify: no changes")))))))
 
 (provide 'orgify)
 
