@@ -167,6 +167,12 @@
 (setq desktop-restore-eager 5
       desktop-save t)
 
+;;;; Encryption
+
+;; Ask for GPG passphrases in the minibuffer: the GUI can't show a
+;; terminal pinentry.  Needed to read ~/.authinfo.gpg.
+(setq epg-pinentry-mode 'loopback)
+
 ;;;; Scrolling
 
 (setq scroll-preserve-screen-position t
