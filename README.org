@@ -57,6 +57,13 @@
 
    Please note, this requires [[http://brew.sh][Homebrew]] to be installed.
 
+   To launch only the terminal config (Emacs 29 or newer), point Emacs
+   at its directory; it keeps its own packages in =terminal/elpa=:
+
+   #+BEGIN_SRC shell
+   $ emacs -nw --init-directory ~/.emacs.d/terminal
+   #+END_SRC
+
 ** Requirements
 
    This config requires Emacs 29.1 or newer, built with tree-sitter
