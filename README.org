@@ -52,21 +52,46 @@
 
    #+BEGIN_SRC shell
    $ brew tap daviderestivo/emacs-head
-   $ brew install emacs-head@30 --with-cocoa --with-imagemagick --with-liquid-glass
+   $ brew install emacs-head@30 --with-cocoa --with-imagemagick --with-tree-sitter --with-liquid-glass
    #+END_SRC
 
    Please note, this requires [[http://brew.sh][Homebrew]] to be installed.
 
 ** Requirements
 
+   This config requires Emacs 29.1 or newer, built with tree-sitter
+   support (and with JSON support on Emacs 29; it is built in from
+   Emacs 30). Native compilation is optional.
+
    There are a few requirements needed for this config to properly run.
    All of these pre-requisites can be installed via =homebrew= and =npm=.
 
    #+BEGIN_SRC shell
+   $ brew install git
    $ brew install gh
    $ brew install ripgrep
+   $ brew install graphviz
+   $ brew install nvie/tap/git-toolbelt
    $ brew install node
    $ npm install -g eslint
+   #+END_SRC
+
+   - =gh= is used by =magit-gh=; run =gh auth login= once.
+   - =ripgrep= is used by =consult-ripgrep=, =deadgrep= and Grove backlinks.
+   - =graphviz= (=dot=) is used by the Grove graph view.
+   - =git-toolbelt= is used by =magit-git-toolbelt=.
+   - =eslint= is used by =flycheck= for JavaScript/TypeScript.
+
+   Optional, depending on what you use: =fish= (=fish_indent= runs on
+   save in =fish-mode=), =python3= (Org Babel) and =gnupg= (to read
+   =~/.authinfo.gpg=).
+
+** Fonts
+
+   The default font is JetBrains Mono:
+
+   #+BEGIN_SRC shell
+   $ brew install --cask font-jetbrains-mono
    #+END_SRC
 
 ** Nerd Fonts
@@ -78,7 +103,8 @@
    $ brew install --cask font-symbols-only-nerd-font
    #+END_SRC
 
-   Then register the fonts with =nerd-icons= from within Emacs:
+   Alternatively, =nerd-icons= can download and install the same font
+   from within Emacs:
 
    #+BEGIN_SRC
    M-x nerd-icons-install-fonts
@@ -98,8 +124,11 @@
    #+END_SRC
 
    Use the first for a fresh install or to force-update every grammar;
-   use the second to fill in only what's missing. Requires a C
-   compiler available on =PATH=.
+   use the second to fill in only what's missing. Requires =git= and
+   a C/C++ compiler available on =PATH=.
+
+   The =astro= grammar is only used by =astro-ts-mode=, which is
+   installed on Emacs 31 or newer.
 
 ** Language servers (eglot)
 
@@ -109,4 +138,17 @@
    $ npm install -g pyright --prefix "$HOME/.local"
    $ npm install -g typescript-language-server typescript --prefix "$HOME/.local"
    $ go install golang.org/x/tools/gopls@latest
+   #+END_SRC
+
+   The last command requires Go (=brew install go=). Make sure
+   =~/.local/bin= and =~/go/bin= are on your shell's =PATH=; the GUI
+   picks it up via =exec-path-from-shell=.
+
+** gptel
+
+   =gptel= (also used by =orgify-llm=) reads an Anthropic API key from
+   =~/.authinfo= or =~/.authinfo.gpg=:
+
+   #+BEGIN_SRC
+   machine api.anthropic.com login apikey password sk-ant-...
    #+END_SRC
