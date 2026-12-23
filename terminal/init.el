@@ -96,11 +96,11 @@
 
 ;;;; Editing Defaults
 
-(setq-default indent-tabs-mode nil)
+(setq-default indent-tabs-mode nil
+              show-trailing-whitespace t)
 
 (setq sentence-end-double-space nil
       require-final-newline t
-      show-trailing-whitespace t
       ring-bell-function 'ignore
       initial-scratch-message nil)
 

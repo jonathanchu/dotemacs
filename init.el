@@ -190,12 +190,12 @@
 (setq-default indent-tabs-mode nil
               truncate-lines t
               line-spacing 4
-              cursor-type 'box)
+              cursor-type 'box
+              fill-column 80
+              show-trailing-whitespace t)
 
-(setq fill-column 80
-      tab-always-indent 'complete
+(setq tab-always-indent 'complete
       require-final-newline t
-      show-trailing-whitespace t
       sentence-end-double-space nil
       ring-bell-function 'ignore
       echo-keystrokes 0.02
