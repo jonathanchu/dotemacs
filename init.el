@@ -57,8 +57,7 @@
       package-user-dir (concat user-emacs-directory "elpa")
       package-archives
       '(("gnu" . "https://elpa.gnu.org/packages/")
-        ("melpa" . "https://melpa.org/packages/")
-        ("melpa-stable" . "https://stable.melpa.org/packages/")))
+        ("melpa" . "https://melpa.org/packages/")))
 
 ;; astro-ts-mode's autoloads call `treesit-ready-p', which is not
 ;; autoloaded, so treesit has to be loaded before packages are activated.
