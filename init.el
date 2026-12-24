@@ -695,8 +695,13 @@
 
 (use-package git-gutter
   :after git-gutter-fringe
-  :hook (focus-in . git-gutter:update-all-windows)
   :config
+  (defun my/git-gutter-update-on-focus ()
+    "Update git-gutter in all windows when a frame gains focus."
+    (when (frame-focus-state)
+      (git-gutter:update-all-windows)))
+  (add-function :after after-focus-change-function
+                #'my/git-gutter-update-on-focus)
   (global-git-gutter-mode +1))
 
 ;;;; Git Utilities
