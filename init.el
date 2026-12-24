@@ -679,34 +679,40 @@
   :init
   (setq magit-gh-key ","))
 
-;;;; Git Gutter
+;;;; Diff Highlighting
 
 (defvar +vc-gutter-default-style t
   "If non-nil, enable the default look of the vc gutter.")
 
-(use-package git-gutter-fringe
+(use-package diff-hl
+  :init
+  (global-diff-hl-mode 1)
+  :hook
+  (magit-post-refresh . diff-hl-magit-post-refresh)
   :config
   (when +vc-gutter-default-style
     (if (fboundp 'fringe-mode) (fringe-mode '4))
     (setq-default fringes-outside-margins t
                   highlight-nonselected-windows nil)
-    (define-fringe-bitmap 'git-gutter-fr:added [224]
+    (define-fringe-bitmap 'my/diff-hl-bmp-middle [224]
       nil nil '(center repeated))
-    (define-fringe-bitmap 'git-gutter-fr:modified [224]
-      nil nil '(center repeated))
-    (define-fringe-bitmap 'git-gutter-fr:deleted [128 192 224 240]
-      nil nil 'bottom)))
-
-(use-package git-gutter
-  :after git-gutter-fringe
-  :config
-  (defun my/git-gutter-update-on-focus ()
-    "Update git-gutter in all windows when a frame gains focus."
+    (define-fringe-bitmap 'my/diff-hl-bmp-delete [128 192 224 240]
+      nil nil 'bottom)
+    (setq diff-hl-fringe-bmp-function
+          (lambda (type _pos)
+            (if (eq type 'delete)
+                'my/diff-hl-bmp-delete
+              'my/diff-hl-bmp-middle))))
+  (defun my/diff-hl-update-on-focus ()
+    "Update diff-hl in all visible buffers when a frame gains focus."
     (when (frame-focus-state)
-      (git-gutter:update-all-windows)))
+      (dolist (buf (buffer-list))
+        (when (get-buffer-window buf 'visible)
+          (with-current-buffer buf
+            (when diff-hl-mode
+              (diff-hl-update)))))))
   (add-function :after after-focus-change-function
-                #'my/git-gutter-update-on-focus)
-  (global-git-gutter-mode +1))
+                #'my/diff-hl-update-on-focus))
 
 ;;;; Git Utilities
 
