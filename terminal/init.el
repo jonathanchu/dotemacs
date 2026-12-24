@@ -49,12 +49,6 @@
 (unless package-archive-contents
   (package-refresh-contents))
 
-;; Bootstrap `use-package' when emacs v < 29
-(when (< emacs-major-version 29)
-  (unless (package-installed-p 'use-package)
-    (package-refresh-contents)
-    (package-install 'use-package)))
-
 (setq-default use-package-verbose nil
               use-package-expand-minimally t
               use-package-always-ensure t)
@@ -104,9 +98,7 @@
       initial-scratch-message nil)
 
 ;; only type 'y' or 'n' instead of 'yes' or 'no'
-(if (boundp 'use-short-answers)
-    (setq use-short-answers t)
-  (fset 'yes-or-no-p 'y-or-n-p))
+(setq use-short-answers t)
 
 ;; delete selection, insert text
 (delete-selection-mode t)
@@ -134,8 +126,7 @@
   '(bash css elisp go html javascript json python toml tsx typescript yaml)
   "Tree-sitter grammars to install for this config.")
 
-(when (and (fboundp 'treesit-available-p)
-           (treesit-available-p))
+(when (treesit-available-p)
   (setq treesit-language-source-alist
         '((bash "https://github.com/tree-sitter/tree-sitter-bash")
           (css "https://github.com/tree-sitter/tree-sitter-css")
