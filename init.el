@@ -713,9 +713,6 @@
   :defer t
   :bind ("C-x v m" . git-messenger:popup-message))
 
-(use-package github-browse-file
-  :defer t)
-
 ;;; Programming Languages
 
 ;;;; Syntax Checking
