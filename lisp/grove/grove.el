@@ -83,7 +83,7 @@
   "Turn on `grove-mode' if the current buffer is visiting a grove note.
 Keyed on the file rather than the major mode, so wikilinks work in
 Markdown notes whether or not `markdown-mode' is installed."
-  (when-let ((file (buffer-file-name)))
+  (when-let* ((file (buffer-file-name)))
     (when (and (grove--note-file-p file)
                (grove-file-p file))
       (grove-mode 1))))

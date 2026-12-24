@@ -168,8 +168,9 @@ and foo.md does not render two identical rows.
 Tolerates a misconfigured `grove-default-format' rather than signaling:
 this runs inside ewoc printing, where an error would break the sidebar."
   (let ((extension (file-name-extension name))
-        (default (ignore-errors
-                   (grove--format-property grove-default-format :extension))))
+        (default (condition-case nil
+                     (grove--format-property grove-default-format :extension)
+                   (user-error nil))))
     (if (and extension default
              (string-equal-ignore-case extension default))
         (file-name-sans-extension name)
@@ -453,7 +454,7 @@ insert its visible descendants."
   (let ((win (get-buffer-window grove-tree-buffer-name)))
     (when win
       (delete-window win)))
-  (when-let ((buf (get-buffer grove-tree-buffer-name)))
+  (when-let* ((buf (get-buffer grove-tree-buffer-name)))
     (kill-buffer buf)))
 
 (provide 'grove-tree)

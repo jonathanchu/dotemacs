@@ -57,7 +57,7 @@ and displays a note in the main area."
     (select-window main-win)
     (grove--open-initial-note)
     ;; Update the tree to highlight the note we just opened
-    (when-let ((file (buffer-file-name (window-buffer main-win))))
+    (when-let* ((file (buffer-file-name (window-buffer main-win))))
       (grove-tree--set-current-file file)))
   (setq grove--active-p t)
   (message "Grove opened: %s%s"
@@ -104,11 +104,11 @@ shows a welcome message."
   "Close the grove workspace and restore the previous window configuration."
   (interactive)
   (grove-tree-close)
-  (when-let ((buf (get-buffer "*grove-graph*")))
-    (when-let ((win (get-buffer-window buf)))
+  (when-let* ((buf (get-buffer "*grove-graph*")))
+    (when-let* ((win (get-buffer-window buf)))
       (delete-window win))
     (kill-buffer buf))
-  (when-let ((buf (get-buffer "*grove-welcome*")))
+  (when-let* ((buf (get-buffer "*grove-welcome*")))
     (kill-buffer buf))
   (when grove--saved-window-config
     (set-window-configuration grove--saved-window-config)

@@ -31,8 +31,6 @@
 
 (require 'grove-core)
 
-(declare-function grove--unique-path "grove-core" (directory filename))
-
 ;;;; Faces
 
 (defface grove-link
@@ -128,7 +126,7 @@ been activated in this session."
     (dolist (profile grove-profiles)
       (let ((name (car profile)))
         (unless (eq name grove--active-profile)
-          (when-let ((cache (grove--profile-cache name)))
+          (when-let* ((cache (grove--profile-cache name)))
             (maphash
              (lambda (_file meta)
                (when (string-equal-ignore-case (plist-get meta :title) title)

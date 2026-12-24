@@ -31,8 +31,6 @@
 (require 'grove-core)
 (require 'subr-x)
 
-(declare-function grove--profile-for-file "grove-core")
-
 (defconst grove-backlink-buffer-name "*grove-backlinks*"
   "Name of the backlinks buffer.")
 
@@ -117,8 +115,8 @@ Each result is a plist (:file :line :context) found via ripgrep."
 (defun grove-backlink--visit ()
   "Visit the backlink at point."
   (interactive)
-  (when-let ((file (get-text-property (point) 'grove-backlink-file))
-             (line (get-text-property (point) 'grove-backlink-line)))
+  (when-let* ((file (get-text-property (point) 'grove-backlink-file))
+              (line (get-text-property (point) 'grove-backlink-line)))
     (let ((win (or (grove-backlink--main-window)
                    (next-window))))
       (select-window win)
@@ -196,9 +194,9 @@ Each result is a plist (:file :line :context) found via ripgrep."
 (defun grove-backlink-close ()
   "Close the backlinks panel."
   (interactive)
-  (when-let ((win (get-buffer-window grove-backlink-buffer-name)))
+  (when-let* ((win (get-buffer-window grove-backlink-buffer-name)))
     (delete-window win))
-  (when-let ((buf (get-buffer grove-backlink-buffer-name)))
+  (when-let* ((buf (get-buffer grove-backlink-buffer-name)))
     (kill-buffer buf)))
 
 (provide 'grove-backlink)

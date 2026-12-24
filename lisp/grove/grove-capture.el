@@ -30,8 +30,6 @@
 
 (require 'grove-core)
 
-(declare-function grove--unique-path "grove-core" (directory filename))
-
 (defvar grove-capture-mode-map
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "C-c C-c") #'grove-capture-finalize)

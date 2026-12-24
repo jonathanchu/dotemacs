@@ -107,6 +107,11 @@ Passed to `format-time-string'."
 (defvar grove--profile-caches (make-hash-table :test #'eq)
   "Hash table mapping profile name symbols to their vault cache hash tables.")
 
+(defvar grove--cache (make-hash-table :test #'equal)
+  "Hash table mapping absolute file paths to note metadata plists.
+Used when no profile is active.
+Each value is a plist with keys :title :tags :links :mtime.")
+
 (defun grove--profile-directory (profile)
   "Return the expanded root directory of PROFILE, or nil if it has none.
 PROFILE is an entry of `grove-profiles'."
@@ -161,11 +166,6 @@ Profiles with no `:directory' are skipped."
             (throw 'found (car profile))))))))
 
 ;;;; Vault cache
-
-(defvar grove--cache (make-hash-table :test #'equal)
-  "Hash table mapping absolute file paths to note metadata plists.
-Used when no profile is active.
-Each value is a plist with keys :title :tags :links :mtime.")
 
 (defconst grove--hashtag-regexp
   "\\(?:^\\|[^[:alnum:]_#]\\)#\\([[:alnum:]_][[:alnum:]_/-]*\\)\\b"
@@ -468,17 +468,17 @@ Intended for `directory-files-recursively', which matches with
   "Return non-nil when FILE has an extension in `grove-file-extensions'.
 Compares case-insensitively so callers agree with the vault scan in
 `grove--refresh-cache', which folds case."
-  (when-let ((ext (file-name-extension file)))
+  (when-let* ((ext (file-name-extension file)))
     (seq-contains-p grove-file-extensions ext #'string-equal-ignore-case)))
 
 (defun grove--cacheable-note-p (file)
   "Return non-nil when FILE should be included in the note cache.
 Only lock files need excluding here.  Callers scan with
-`grove--note-regexp', which already leaves out autosave
-(\"#note.org#\") and backup (\"note.org~\") files.  It does not leave
-out the \".#note.org\" symlink Emacs creates while a buffer is
-modified, and that symlink dangles once the note is renamed or deleted,
-which breaks the whole refresh."
+`grove--note-regexp', which already leaves out autosave (\"#note.org#\")
+and backup (\"note.org~\") files.  It does not leave out the
+\".#note.org\" symlink Emacs creates while a buffer is modified, and
+that symlink dangles once the note is renamed or deleted, which breaks
+the whole refresh."
   (not (string-prefix-p ".#" (file-name-nondirectory file))))
 
 (defun grove--refresh-cache ()
@@ -570,7 +570,7 @@ case for Markdown unless the user has installed `markdown-mode'."
 Returns nil rather than signaling when the active profile is
 misconfigured: this runs from `after-change-major-mode-hook' and
 `buffer-list-update-hook', where an error would break unrelated buffers."
-  (when-let ((dir (ignore-errors (grove--active-directory))))
+  (when-let* ((dir (ignore-errors (grove--active-directory))))
     (and file (string-prefix-p dir (expand-file-name file)))))
 
 (provide 'grove-core)

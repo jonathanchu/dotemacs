@@ -78,7 +78,7 @@ Checks each note for backlinks via ripgrep."
 (defun grove-inbox--visit ()
   "Visit the note at point."
   (interactive)
-  (when-let ((file (get-text-property (point) 'grove-inbox-file)))
+  (when-let* ((file (get-text-property (point) 'grove-inbox-file)))
     (find-file file)))
 
 (defun grove-inbox--insert-section (heading notes)
@@ -128,7 +128,7 @@ NOTES is a list of (TITLE . PATH)."
 (defun grove-inbox-close ()
   "Close the inbox review buffer."
   (interactive)
-  (when-let ((buf (get-buffer grove-inbox-buffer-name)))
+  (when-let* ((buf (get-buffer grove-inbox-buffer-name)))
     (kill-buffer buf)))
 
 (provide 'grove-inbox)
