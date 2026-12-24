@@ -912,14 +912,20 @@
   :hook
   ((org-present-mode . (lambda ()
                           (org-present-big)
-                          (org-display-inline-images)
+                          (if (fboundp 'org-link-preview-region)
+                              (org-link-preview-region)
+                            (with-no-warnings
+                              (org-display-inline-images)))
                           (org-present-read-only)
                           (setq-local header-line-format " ")
                           (display-line-numbers-mode -1)
                           (visual-line-mode 1)))
    (org-present-mode-quit . (lambda ()
                                (org-present-small)
-                               (org-remove-inline-images)
+                               (if (fboundp 'org-link-preview-clear)
+                                   (org-link-preview-clear)
+                                 (with-no-warnings
+                                   (org-remove-inline-images)))
                                (org-present-show-cursor)
                                (org-present-read-write)
                                (setq-local header-line-format nil)
