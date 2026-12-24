@@ -303,7 +303,8 @@
                      (css-mode . css-ts-mode)
                      (html-mode . html-ts-mode)
                      (yaml-mode . yaml-ts-mode)
-                     (toml-mode . toml-ts-mode)))
+                     (toml-mode . toml-ts-mode)
+                     (conf-toml-mode . toml-ts-mode)))
     (when (fboundp (cdr mapping))
       (add-to-list 'major-mode-remap-alist mapping)))
 
@@ -797,7 +798,6 @@
 
 (use-package markdown-mode)
 (use-package yaml-mode)
-(use-package toml-mode)
 
 ;;;; Shell & Config
 
