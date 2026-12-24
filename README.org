@@ -52,7 +52,7 @@
 
    #+BEGIN_SRC shell
    $ brew tap daviderestivo/emacs-head
-   $ brew install emacs-head@30 --with-cocoa --with-imagemagick --with-tree-sitter --with-liquid-glass
+   $ brew install emacs-head@31 --with-cocoa --with-imagemagick --with-tree-sitter --with-liquid-glass
    #+END_SRC
 
    Please note, this requires [[http://brew.sh][Homebrew]] to be installed.
