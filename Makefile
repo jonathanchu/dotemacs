@@ -11,4 +11,4 @@ setup:
 	ln -s $(shell pwd) $(HOME_DIR)
 
 clean:
-	rm -rf ./elpa
+	rm -rf ./elpa ./terminal/elpa
