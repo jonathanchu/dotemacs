@@ -364,10 +364,10 @@ Tasks without dates sort to the end."
 
 (defun docket-view--task-at-point ()
   "Return the `docket-task' at point, or nil."
-  (when-let ((ewoc (or (bound-and-true-p docket-today--ewoc)
+  (when-let* ((ewoc (or (bound-and-true-p docket-today--ewoc)
                         (bound-and-true-p docket-upcoming--ewoc)
                         (bound-and-true-p docket-filter--ewoc))))
-    (when-let ((ewoc-node (ewoc-locate ewoc)))
+    (when-let* ((ewoc-node (ewoc-locate ewoc)))
       (let ((node (ewoc-data ewoc-node)))
         (when (eq (docket-view-node-type node) 'task)
           (docket-view-node-task node))))))
@@ -381,9 +381,9 @@ Tasks without dates sort to the end."
 (defun docket-view-toggle-done ()
   "Toggle the task at point between TODO and DONE."
   (interactive)
-  (when-let ((task (docket-view--task-at-point)))
+  (when-let* ((task (docket-view--task-at-point)))
     (docket--toggle-task-done task)
-    (when-let ((ewoc (docket-view--current-ewoc)))
+    (when-let* ((ewoc (docket-view--current-ewoc)))
       (let ((inhibit-read-only t)
             (ewoc-node (ewoc-locate ewoc)))
         ;; Update the node with refreshed task data
@@ -401,13 +401,13 @@ Tasks without dates sort to the end."
 (defun docket-view-jump-to-task ()
   "Jump to the org heading for the task at point."
   (interactive)
-  (when-let ((task (docket-view--task-at-point)))
+  (when-let* ((task (docket-view--task-at-point)))
     (docket--jump-to-task task)))
 
 (defun docket-view-cycle-priority ()
   "Cycle the priority of the task at point: A → B → C → none → A."
   (interactive)
-  (when-let ((task (docket-view--task-at-point)))
+  (when-let* ((task (docket-view--task-at-point)))
     (let* ((current (docket-task-priority task))
            (new-pri (pcase current
                       ("A" "B") ("B" "C") ("C" nil) (_ "A")))
@@ -419,7 +419,7 @@ Tasks without dates sort to the end."
           (org-priority (if new-pri (string-to-char new-pri) ?\s)))
         (save-buffer))
       (docket--refresh-cache)
-      (when-let ((ewoc (docket-view--current-ewoc)))
+      (when-let* ((ewoc (docket-view--current-ewoc)))
         (let ((inhibit-read-only t)
               (ewoc-node (ewoc-locate ewoc)))
           (setf (docket-view-node-task (ewoc-data ewoc-node))
@@ -429,11 +429,11 @@ Tasks without dates sort to the end."
 (defun docket-view-set-state ()
   "Change the TODO state of the task at point."
   (interactive)
-  (when-let ((task (docket-view--task-at-point)))
+  (when-let* ((task (docket-view--task-at-point)))
     (let* ((all-states (append docket-todo-states docket-done-states))
            (new-state (completing-read "State: " all-states nil t)))
       (docket--set-task-state task new-state)
-      (when-let ((ewoc (docket-view--current-ewoc)))
+      (when-let* ((ewoc (docket-view--current-ewoc)))
         (let ((inhibit-read-only t)
               (ewoc-node (ewoc-locate ewoc)))
           (setf (docket-view-node-task (ewoc-data ewoc-node))
@@ -474,7 +474,7 @@ TIME is an Emacs time value."
           (insert (format "   %s: %s\n" keyword ts))))
       (save-buffer))
     (docket--refresh-cache)
-    (when-let ((ewoc (docket-view--current-ewoc)))
+    (when-let* ((ewoc (docket-view--current-ewoc)))
       (let ((inhibit-read-only t)
             (ewoc-node (ewoc-locate ewoc)))
         (setf (docket-view-node-task (ewoc-data ewoc-node))
@@ -484,21 +484,21 @@ TIME is an Emacs time value."
 (defun docket-view-set-scheduled ()
   "Set the scheduled date of the task at point."
   (interactive)
-  (when-let ((task (docket-view--task-at-point)))
+  (when-let* ((task (docket-view--task-at-point)))
     (docket-view--set-date task "SCHEDULED"
                            (docket-view--read-date "Scheduled: "))))
 
 (defun docket-view-set-deadline ()
   "Set the deadline of the task at point."
   (interactive)
-  (when-let ((task (docket-view--task-at-point)))
+  (when-let* ((task (docket-view--task-at-point)))
     (docket-view--set-date task "DEADLINE"
                            (docket-view--read-date "Deadline: "))))
 
 (defun docket-view-set-tags ()
   "Edit the tags of the task at point."
   (interactive)
-  (when-let ((task (docket-view--task-at-point)))
+  (when-let* ((task (docket-view--task-at-point)))
     (let ((file (docket-task-file task))
           (pos (docket-task-point task)))
       (with-current-buffer (find-file-noselect file)
@@ -507,7 +507,7 @@ TIME is an Emacs time value."
           (org-set-tags-command))
         (save-buffer))
       (docket--refresh-cache)
-      (when-let ((ewoc (docket-view--current-ewoc)))
+      (when-let* ((ewoc (docket-view--current-ewoc)))
         (let ((inhibit-read-only t)
               (ewoc-node (ewoc-locate ewoc)))
           (setf (docket-view-node-task (ewoc-data ewoc-node))
@@ -517,7 +517,7 @@ TIME is an Emacs time value."
 (defun docket-view-next ()
   "Move to the next task, skipping section headers."
   (interactive)
-  (when-let ((ewoc (docket-view--current-ewoc)))
+  (when-let* ((ewoc (docket-view--current-ewoc)))
     (let ((node (ewoc-locate ewoc)))
       (while (and (setq node (ewoc-next ewoc node))
                   (eq (docket-view-node-type (ewoc-data node)) 'section)))
@@ -527,7 +527,7 @@ TIME is an Emacs time value."
 (defun docket-view-previous ()
   "Move to the previous task, skipping section headers."
   (interactive)
-  (when-let ((ewoc (docket-view--current-ewoc)))
+  (when-let* ((ewoc (docket-view--current-ewoc)))
     (let ((node (ewoc-locate ewoc)))
       (while (and (setq node (ewoc-prev ewoc node))
                   (eq (docket-view-node-type (ewoc-data node)) 'section)))
@@ -538,7 +538,7 @@ TIME is an Emacs time value."
   "Move the task at point to a different project."
   (interactive)
   (require 'docket-capture)
-  (when-let ((task (docket-view--task-at-point)))
+  (when-let* ((task (docket-view--task-at-point)))
     (let* ((projects (cons docket-inbox-heading
                            (cl-remove docket-inbox-heading
                                       docket--projects :test #'equal)))
@@ -549,7 +549,7 @@ TIME is an Emacs time value."
            (target-pos nil))
       ;; Find target project heading
       (dolist (f docket-files)
-        (when-let ((p (docket-capture--find-project-heading target f)))
+        (when-let* ((p (docket-capture--find-project-heading target f)))
           (setq target-file f target-pos p)))
       (unless target-pos
         (user-error "Project \"%s\" not found" target))

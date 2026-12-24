@@ -176,7 +176,7 @@ Syntax:
     ;; Find where to insert
     (when project
       (dolist (f docket-files)
-        (when-let ((pos (docket-capture--find-project-heading project f)))
+        (when-let* ((pos (docket-capture--find-project-heading project f)))
           (setq file f target-pos pos)))
       (unless target-pos
         (if (y-or-n-p (format "Project \"%s\" doesn't exist.  Create it? " project))

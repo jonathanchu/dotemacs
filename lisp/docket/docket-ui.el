@@ -120,7 +120,7 @@ and displays the today view."
   (dolist (name (list docket--today-buffer-name
                       docket--upcoming-buffer-name
                       docket--filter-buffer-name))
-    (when-let ((buf (get-buffer name)))
+    (when-let* ((buf (get-buffer name)))
       (kill-buffer buf)))
   (when docket--saved-window-config
     (set-window-configuration docket--saved-window-config)

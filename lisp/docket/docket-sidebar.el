@@ -151,8 +151,8 @@
 (defun docket-sidebar--activate ()
   "Activate the item at point in the sidebar."
   (interactive)
-  (when-let ((ewoc-node (and docket-sidebar--ewoc
-                             (ewoc-locate docket-sidebar--ewoc))))
+  (when-let* ((ewoc-node (and docket-sidebar--ewoc
+                              (ewoc-locate docket-sidebar--ewoc))))
     (let* ((node (ewoc-data ewoc-node))
            (type (docket-sidebar-node-type node))
            (key (docket-sidebar-node-key node)))
@@ -199,7 +199,7 @@
                :predicate (lambda (task)
                             (member key (docket-task-tags task))))))))
         ;; Focus the main view window
-        (when-let ((main-win (docket--main-window)))
+        (when-let* ((main-win (docket--main-window)))
           (select-window main-win))))))
 
 ;;;; Navigation
@@ -292,7 +292,7 @@
   (let ((win (get-buffer-window docket-sidebar--buffer-name)))
     (when win
       (delete-window win)))
-  (when-let ((buf (get-buffer docket-sidebar--buffer-name)))
+  (when-let* ((buf (get-buffer docket-sidebar--buffer-name)))
     (kill-buffer buf)))
 
 (provide 'docket-sidebar)

@@ -158,7 +158,7 @@ Returns nil if TS is nil."
         (setq all-tasks (nconc all-tasks tasks))))
     ;; Extract unique project names
     (dolist (task all-tasks)
-      (when-let ((proj (docket-task-project task)))
+      (when-let* ((proj (docket-task-project task)))
         (cl-pushnew proj projects-set :test #'equal)))
     (setq docket--cache all-tasks)
     (setq docket--projects (sort projects-set #'string<))
@@ -203,10 +203,10 @@ Includes: overdue, due today (deadline/scheduled), and NEXT tasks."
              ;; NEXT state tasks
              (string= (docket-task-state task) "NEXT")
              ;; Deadline today or overdue
-             (when-let ((dl (docket-task-deadline task)))
+             (when-let* ((dl (docket-task-deadline task)))
                (time-less-p dl day-end))
              ;; Scheduled today or earlier
-             (when-let ((sc (docket-task-scheduled task)))
+             (when-let* ((sc (docket-task-scheduled task)))
                (time-less-p sc day-end)))))
      (docket--tasks))))
 
