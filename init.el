@@ -326,9 +326,6 @@
 
 ;;;; Required Libraries
 
-(use-package diminish
-  :defer t)
-
 ;; Not deferred: desktop restore can open buffers (and fire `eglot-ensure')
 ;; during startup, so `exec-path' must be correct before then or eglot fails to
 ;; find language servers installed outside the default GUI PATH.
