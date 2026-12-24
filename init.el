@@ -60,6 +60,9 @@
         ("melpa" . "https://melpa.org/packages/")
         ("melpa-stable" . "https://stable.melpa.org/packages/")))
 
+;; astro-ts-mode's autoloads call `treesit-ready-p', which is not
+;; autoloaded, so treesit has to be loaded before packages are activated.
+(require 'treesit nil t)
 (package-initialize)
 (unless package-archive-contents
   (package-refresh-contents))
