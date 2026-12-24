@@ -1,4 +1,4 @@
-;;; org-present.el --- Minimalist presentation minor-mode for Emacs org-mode.
+;;; org-present.el --- Minimalist presentation minor-mode for Emacs org-mode.  -*- lexical-binding: t; -*-
 ;;
 ;; Copyright (C) 2012 by Ric Lister
 ;;
@@ -116,7 +116,10 @@ When non-nil, `org-present-rm-overlays' will restore it to nil.")
       (progn
         (widen)
         (org-present-top)
-        (org-get-last-sibling)))
+        ;; `org-get-last-sibling' was renamed in Org 9.4
+        (if (fboundp 'org-get-previous-sibling)
+            (org-get-previous-sibling)
+          (with-no-warnings (org-get-last-sibling)))))
   (org-present-narrow)
   (org-present-run-after-navigate-functions))
 
@@ -125,7 +128,7 @@ When non-nil, `org-present-rm-overlays' will restore it to nil.")
   (if (org-current-level)
       (progn
         (org-narrow-to-subtree)
-        (show-all))
+        (outline-show-all))
     ;; else narrow to area before first heading
     (outline-next-heading)
     (narrow-to-region (point-min) (point))
