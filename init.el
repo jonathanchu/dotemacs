@@ -568,9 +568,6 @@
 (use-package smart-comment
   :bind ("s-/" . smart-comment))
 
-(use-package aggressive-indent
-  :hook (clojure-mode . aggressive-indent-mode))
-
 ;;;; Folding
 
 (use-package hideshow
